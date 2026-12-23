@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<app version="1">
+  <name>RunWii</name>
+  <coder>giggles</coder>
+  <version>0.2</version>
+  <release_date>20261223000000</release_date>
+  <short_description>Run by player_03, on Wii</short_description>
+  <long_description>A Wii port of the Flash game Run by player_03.
+
+Hold the Wii Remote sideways. The D-pad moves and 2 jumps.</long_description>
+</app>
