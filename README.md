@@ -36,3 +36,7 @@ or double-click `build.bat` on Windows.
 
 The MIT license covers the Wii port code only. The game, levels, art and music
 belong to their authors. Library and font licenses are in `third-party-licenses.txt`.
+
+## AI disclosure
+
+Most of the Wii port code was written with the help of Claude, an AI assistant. Some of the documentation and on-screen text was also drafted with AI help.
