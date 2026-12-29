@@ -1,4 +1,4 @@
-<img src="logo.png" alt="RunWii" width="512">
+<p align="center"><img src="logo.png" alt="RunWii" width="512"></p>
 
 A Wii port of the Flash game Run by player_03.
 
