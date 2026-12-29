@@ -1,5 +1,7 @@
 # RunWii
 
+![RunWii](icon.png)
+
 A Wii port of the Flash game Run by player_03.
 
 ## Install
