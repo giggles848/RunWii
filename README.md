@@ -1,6 +1,6 @@
 # RunWii
 
-![RunWii](icon.png)
+<img src="logo.png" alt="RunWii" width="512">
 
 A Wii port of the Flash game Run by player_03.
 
