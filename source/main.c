@@ -24,20 +24,70 @@ static bool repeat(bool held, int *count)
     return n == 0 || (n >= REPEAT_DELAY && (n - REPEAT_DELAY) % REPEAT_RATE == 0);
 }
 
+/* Every controller slot is read, so any of them can play: Wii Remote, Classic Controller,
+   Wii U Pro Controller (which reports itself as a Classic Controller) and GameCube. */
+typedef struct {
+    u32 wh, wd;             /* Wii Remote and Classic buttons, held and just pressed */
+    u16 ph, pd;             /* GameCube buttons */
+    int x, y;               /* sticks, -100 to 100, up is positive */
+} pads;
+
+static void stick(int *to, int value)
+{
+    if (abs(value) > abs(*to))
+        *to = value;
+}
+
+/* A Classic or Pro stick as -100 to 100, using the range the controller reports. */
+static int classic_axis(int pos, int center, int max)
+{
+    return max > center ? (pos - center) * 100 / (max - center) : 0;
+}
+
+static void read_pads(pads *p)
+{
+    *p = (pads){ 0 };
+    WPAD_ScanPads();
+    u32 gc = PAD_ScanPads();
+
+    for (int c = 0; c < WPAD_MAX_WIIMOTES; c++) {
+        u32 type;
+        if (WPAD_Probe(c, &type) != WPAD_ERR_NONE)
+            continue;
+        /* The high bits belong to whatever is plugged in, and a Nunchuk's C and Z
+           share them with the Classic D-pad. */
+        u32 mask = type == WPAD_EXP_CLASSIC ? 0xFFFFFFFF : 0xFFFF;
+        p->wh |= WPAD_ButtonsHeld(c) & mask;
+        p->wd |= WPAD_ButtonsDown(c) & mask;
+        if (type == WPAD_EXP_CLASSIC) {
+            const struct joystick_t *l = &WPAD_Data(c)->exp.classic.ljs;
+            stick(&p->x, classic_axis(l->pos.x, l->center.x, l->max.x));
+            stick(&p->y, classic_axis(l->pos.y, l->center.y, l->max.y));
+        }
+    }
+    for (int c = 0; c < PAD_CHANMAX; c++) {
+        if (!(gc & (1u << c)))
+            continue;
+        p->ph |= PAD_ButtonsHeld(c);
+        p->pd |= PAD_ButtonsDown(c);
+        stick(&p->x, PAD_StickX(c) * 100 / 80);
+        stick(&p->y, PAD_StickY(c) * 100 / 80);
+    }
+}
+
 static void read_input(input *in)
 {
     static int counts[4];
-    WPAD_ScanPads();
-    PAD_ScanPads();
-    u32 wh = WPAD_ButtonsHeld(0), wd = WPAD_ButtonsDown(0);
-    u16 ph = PAD_ButtonsHeld(0), pd = PAD_ButtonsDown(0);
-    s8 sx = PAD_StickX(0), sy = PAD_StickY(0);
+    pads p;
+    read_pads(&p);
+    u32 wh = p.wh, wd = p.wd;
+    u16 ph = p.ph, pd = p.pd;
 
     /* The Wii Remote is held sideways, so D-pad up points left. */
-    in->left = (wh & (WPAD_BUTTON_UP | WPAD_CLASSIC_BUTTON_LEFT)) || (ph & PAD_BUTTON_LEFT) || sx < -40;
-    in->right = (wh & (WPAD_BUTTON_DOWN | WPAD_CLASSIC_BUTTON_RIGHT)) || (ph & PAD_BUTTON_RIGHT) || sx > 40;
-    in->up = (wh & (WPAD_BUTTON_RIGHT | WPAD_CLASSIC_BUTTON_UP)) || (ph & PAD_BUTTON_UP) || sy > 40;
-    in->down = (wh & (WPAD_BUTTON_LEFT | WPAD_CLASSIC_BUTTON_DOWN)) || (ph & PAD_BUTTON_DOWN) || sy < -40;
+    in->left = (wh & (WPAD_BUTTON_UP | WPAD_CLASSIC_BUTTON_LEFT)) || (ph & PAD_BUTTON_LEFT) || p.x < -50;
+    in->right = (wh & (WPAD_BUTTON_DOWN | WPAD_CLASSIC_BUTTON_RIGHT)) || (ph & PAD_BUTTON_RIGHT) || p.x > 50;
+    in->up = (wh & (WPAD_BUTTON_RIGHT | WPAD_CLASSIC_BUTTON_UP)) || (ph & PAD_BUTTON_UP) || p.y > 50;
+    in->down = (wh & (WPAD_BUTTON_LEFT | WPAD_CLASSIC_BUTTON_DOWN)) || (ph & PAD_BUTTON_DOWN) || p.y < -50;
     in->jump = (wh & (WPAD_BUTTON_2 | WPAD_CLASSIC_BUTTON_A | WPAD_CLASSIC_BUTTON_B)) ||
                (ph & PAD_BUTTON_A);
     in->confirm_held = (wh & (WPAD_BUTTON_2 | WPAD_CLASSIC_BUTTON_A)) || (ph & PAD_BUTTON_A);

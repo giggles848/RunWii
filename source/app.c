@@ -498,7 +498,7 @@ static void controls_screen(const input *in)
 {
     static const char *const lines[] = {
         "Wii Remote (sideways): D-pad to run, 2 to jump, + to pause",
-        "Classic Controller: D-pad to run, A or B to jump, + to pause",
+        "Classic or Pro: D-pad or stick to run, A or B to jump, + to pause",
         "GameCube: D-pad or stick to run, A to jump, Start to pause",
         "Menus: D-pad to select, 2 to choose, 1 to go back",
         "Level select: - and + change level",

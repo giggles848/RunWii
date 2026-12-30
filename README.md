@@ -11,15 +11,17 @@ Homebrew Channel. Your progress and editor level are saved in `apps/RunWii`.
 
 Hold the Wii Remote sideways.
 
-| | Wii Remote | Classic Controller | GameCube |
+| | Wii Remote | Classic or Pro Controller | GameCube |
 |---|---|---|---|
-| Move | D-pad | D-pad | D-pad or stick |
+| Move | D-pad | D-pad or stick | D-pad or stick |
 | Jump | 2 | A or B | A |
 | Select | 2 | A | A |
 | Back | 1 | B | B |
 | Pause | + | + | START |
 | Replay level | - | - | Z |
 | Exit | HOME | HOME | "Wii Menu" on the main menu |
+
+To pair a Wii U Pro Controller, press SYNC on the console, then SYNC on the controller.
 
 ## Building
 
